@@ -1,0 +1,40 @@
+name: Build WandEnhancer EXE
+
+on:
+  push:
+    branches: [ "master" ]
+  pull_request:
+    branches: [ "master" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+
+      - name: Verify Node version
+        run: node -v
+
+      - name: Run Build Script
+        shell: pwsh
+        run: ./build.ps1 -Configuration Release
+
+      - name: Upload EXE Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: WandEnhancer-EXE
+          path: WandEnhancer/bin/Release/
+          if-no-files-found: error
