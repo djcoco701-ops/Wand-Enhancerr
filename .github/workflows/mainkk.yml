@@ -1,0 +1,44 @@
+name: Build WandEnhancer EXE
+
+on:
+  workflow_dispatch: # Allows manual trigger from the Actions tab
+  push:
+    branches: [ "main", "master" ]
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Run Build Script
+        run: |
+          if (Test-Path build.cmd) {
+            cmd /c build.cmd
+          } else {
+            msbuild /p:Configuration=Release
+          }
+
+      - name: Upload EXE Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: WandEnhancer-Build
+          path: |
+            **/bin/Release/**/*.exe
+            **/dist/**/*.exe
+            *.exe
